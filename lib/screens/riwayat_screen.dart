@@ -1,0 +1,92 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../models.dart';
+import '../theme.dart';
+
+class RiwayatScreen extends StatelessWidget {
+  final Doc motor;
+  const RiwayatScreen({super.key, required this.motor});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Riwayat', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text('${motor.data()['nama']}', style: const TextStyle(color: C.abu, fontSize: 14)),
+            const SizedBox(height: 16),
+            Expanded(
+              child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                stream: motor.reference
+                    .collection('riwayat')
+                    .orderBy('tanggal', descending: true)
+                    .limit(100)
+                    .snapshots(),
+                builder: (context, snap) {
+                  if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+                  final docs = snap.data!.docs;
+                  if (docs.isEmpty) {
+                    return const Center(
+                      child: Text('Belum ada riwayat.\nTandai pengingat selesai untuk mulai mencatat.',
+                          textAlign: TextAlign.center, style: TextStyle(color: C.abu)),
+                    );
+                  }
+                  return ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    itemCount: docs.length,
+                    itemBuilder: (_, i) {
+                      final d = docs[i].data();
+                      final jenis = Jenis.dari('${d['jenis']}');
+                      final t = (d['tanggal'] as Timestamp).toDate();
+                      final km = (d['km'] as num?)?.toInt();
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: C.garis, width: 2),
+                        ),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                                radius: 22,
+                                backgroundColor: C.biruMuda,
+                                child: Icon(jenis.icon, color: C.biru)),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(jenis.label,
+                                      style: const TextStyle(
+                                          fontSize: 16, fontWeight: FontWeight.w800)),
+                                  Text(DateFormat('d MMM yyyy · HH.mm', 'id_ID').format(t),
+                                      style: const TextStyle(fontSize: 12, color: C.abu)),
+                                ],
+                              ),
+                            ),
+                            if (km != null)
+                              Text('${fmtKm(km)} km',
+                                  style: const TextStyle(
+                                      fontSize: 12, fontWeight: FontWeight.w800, color: C.biru)),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

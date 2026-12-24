@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "137618204459",
+    "project_id": "moto-76dc3",
+    "storage_bucket": "moto-76dc3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:137618204459:android:0e0caeb83700d3149d876e",
+        "android_client_info": {
+          "package_name": "com.example.motosecure"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAwVVRfj0lPiKhghetjJP4cEIhu8m8q784"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
