@@ -1,3 +1,4 @@
+import '../services/db.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
@@ -61,6 +62,11 @@ class HomeScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                      IconButton(
+                        tooltip: 'Perbarui KM',
+                        icon: const Icon(Icons.speed, color: C.biru),
+                        onPressed: () => _ubahKm(context, m),
+                      ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                         decoration: BoxDecoration(
@@ -102,6 +108,24 @@ class HomeScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _ubahKm(BuildContext context, Map<String, dynamic> m) async {
+    final c = TextEditingController(text: '${m['km'] ?? 0}');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Perbarui Kilometer'),
+        content: AppField(label: 'KILOMETER', hint: '12480', c: c, type: TextInputType.number),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Simpan')),
+        ],
+      ),
+    );
+    final km = int.tryParse(c.text.trim());
+    if (ok != true || km == null) return;
+    await Db.ubahMotor(motor.reference, nama: '${m['nama']}', km: km);
   }
 
   Widget _tile(BuildContext context, Doc d, Map<String, dynamic> m) {
