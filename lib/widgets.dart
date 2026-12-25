@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'theme.dart';
 
@@ -38,6 +39,9 @@ class _AppFieldState extends State<AppField> {
           controller: widget.c,
           obscureText: _sembunyi,
           keyboardType: widget.type,
+          inputFormatters: widget.type == TextInputType.number
+              ? [FilteringTextInputFormatter.digitsOnly]
+              : null,
           decoration: InputDecoration(
             hintText: widget.hint,
             suffixIcon: widget.obscure
