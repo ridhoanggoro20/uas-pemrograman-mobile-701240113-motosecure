@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
 import '../services/db.dart';
 import '../services/notif.dart';
@@ -23,11 +24,15 @@ class _MotorShellState extends State<MotorShell> {
   int _i = 0;
   final _subs = <StreamSubscription<Object?>>[];
   Timer? _tunda;
+  StreamSubscription<User?>? _user;
 
   @override
   void initState() {
     super.initState();
     Notif.mintaIzin();
+    _user = FirebaseAuth.instance.userChanges().listen((_) {
+      if (mounted) setState(() {});
+    });
     _pantau();
   }
 
@@ -65,6 +70,7 @@ class _MotorShellState extends State<MotorShell> {
   @override
   void dispose() {
     _lepas();
+    _user?.cancel();
     Notif.hapusSemua(); // logout: jangan tinggalkan notifikasi akun lama
     super.dispose();
   }

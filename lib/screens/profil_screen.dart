@@ -53,6 +53,7 @@ class ProfilScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
+              _aksi('Ubah Nama', () => _ubahNama(context, nama)),
               const Text('Motor Saya',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 12),
@@ -207,6 +208,28 @@ class ProfilScreen extends StatelessWidget {
     } catch (e) {
       if (context.mounted) toast(context, 'Gagal: $e');
     }
+  }
+
+  Widget _aksi(String teks, VoidCallback onTap) => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: OutlinedButton(onPressed: onTap, child: Text(teks)),
+      );
+
+  Future<void> _ubahNama(BuildContext context, String lama) async {
+    final c = TextEditingController(text: lama);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Ubah Nama'),
+        content: AppField(label: 'NAMA', hint: 'Nama lengkap', c: c),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Simpan')),
+        ],
+      ),
+    );
+    if (ok != true || c.text.trim().isEmpty) return;
+    await FirebaseAuth.instance.currentUser?.updateDisplayName(c.text.trim());
   }
 
   Widget _menu(BuildContext context, String teks, Widget tujuan) => GestureDetector(
