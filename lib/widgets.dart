@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'theme.dart';
 
-class AppField extends StatelessWidget {
+class AppField extends StatefulWidget {
   final String label, hint;
   final TextEditingController c;
   final bool obscure;
@@ -15,6 +15,13 @@ class AppField extends StatelessWidget {
     this.type,
   });
 
+  @override
+  State<AppField> createState() => _AppFieldState();
+}
+
+class _AppFieldState extends State<AppField> {
+  late bool _sembunyi = widget.obscure;
+
   OutlineInputBorder _b(Color warna) => OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(color: warna, width: 2),
@@ -25,14 +32,20 @@ class AppField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        Text(widget.label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         TextField(
-          controller: c,
-          obscureText: obscure,
-          keyboardType: type,
+          controller: widget.c,
+          obscureText: _sembunyi,
+          keyboardType: widget.type,
           decoration: InputDecoration(
-            hintText: hint,
+            hintText: widget.hint,
+            suffixIcon: widget.obscure
+                ? IconButton(
+                    icon: Icon(_sembunyi ? Icons.visibility_off : Icons.visibility),
+                    onPressed: () => setState(() => _sembunyi = !_sembunyi),
+                  )
+                : null,
             hintStyle: const TextStyle(color: Color(0xFF9DB3DD), fontSize: 14),
             filled: true,
             fillColor: Colors.white,
