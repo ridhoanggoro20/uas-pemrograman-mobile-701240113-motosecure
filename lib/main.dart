@@ -89,7 +89,7 @@ class MotorGate extends StatelessWidget {
         if (!snap.hasData) {
           return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
-        final docs = snap.data!.docs;
+        final docs = List<QueryDocumentSnapshot<Map<String, dynamic>>>.of(snap.data!.docs);
         if (docs.isEmpty) return const PilihMotorScreen();
         return ValueListenableBuilder<String?>(
           valueListenable: Db.motorAktif,
