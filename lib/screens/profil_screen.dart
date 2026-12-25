@@ -89,7 +89,22 @@ class ProfilScreen extends StatelessWidget {
                     shape: const StadiumBorder(),
                     textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
-                  onPressed: () {
+                  onPressed: () async {
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Keluar dari akun?'),
+                        actions: [
+                          TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: const Text('Batal')),
+                          TextButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: const Text('Keluar')),
+                        ],
+                      ),
+                    );
+                    if (ok != true) return;
                     Db.motorAktif.value = null;
                     FirebaseAuth.instance.signOut();
                   },
