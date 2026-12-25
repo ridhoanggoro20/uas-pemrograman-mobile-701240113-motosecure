@@ -57,6 +57,27 @@ class Db {
     return ref.id;
   }
 
+  static Future<void> ubahMotor(Ref motor, {required String nama, required int km}) =>
+      motor.update({'nama': nama, 'km': km});
+
+  /// Firestore tidak otomatis menghapus subcollection, jadi dihapus satu-satu.
+  static Future<void> hapusMotor(Ref motor) async {
+    final refs = <Ref>[];
+    for (final c in ['reminders', 'jadwal_cuci', 'riwayat']) {
+      final s = await motor.collection(c).get();
+      refs.addAll(s.docs.map((d) => d.reference));
+    }
+    refs.add(motor); // motor paling akhir
+    for (var i = 0; i < refs.length; i += 400) {
+      final b = _fs.batch();
+      for (final r in refs.skip(i).take(400)) {
+        b.delete(r);
+      }
+      await b.commit();
+    }
+    if (motorAktif.value == motor.id) motorAktif.value = null;
+  }
+
   // ---------- Pengingat ----------
   static Future<void> tandaiSelesai({
     required Ref motor,

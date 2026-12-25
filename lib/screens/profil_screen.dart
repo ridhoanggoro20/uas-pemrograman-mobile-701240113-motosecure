@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models.dart';
 import '../services/db.dart';
 import '../theme.dart';
+import '../widgets.dart';
 import 'ganti_password_screen.dart';
 import 'notifikasi_screen.dart';
 import 'pilih_motor_screen.dart';
@@ -55,7 +56,7 @@ class ProfilScreen extends StatelessWidget {
               const Text('Motor Saya',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 12),
-              for (final m in motors) _motor(m),
+              for (final m in motors) _motor(context, m),
               GestureDetector(
                 onTap: () => Navigator.push(
                   context,
@@ -101,7 +102,7 @@ class ProfilScreen extends StatelessWidget {
     );
   }
 
-  Widget _motor(Doc m) {
+  Widget _motor(BuildContext context, Doc m) {
     final d = m.data();
     final dipakai = m.id == aktif.id;
     return GestureDetector(
@@ -131,6 +132,11 @@ class ProfilScreen extends StatelessWidget {
                 ],
               ),
             ),
+            IconButton(
+              tooltip: 'Edit motor',
+              icon: const Icon(Icons.edit_outlined, color: C.abu),
+              onPressed: () => _edit(context, m),
+            ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
@@ -145,6 +151,62 @@ class ProfilScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _edit(BuildContext context, Doc m) async {
+    final d = m.data();
+    final nama = TextEditingController(text: '${d['nama']}');
+    final km = TextEditingController(text: '${d['km'] ?? 0}');
+    final aksi = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Edit Motor'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppField(label: 'NAMA MOTOR', hint: 'Honda Vario 125', c: nama),
+              const SizedBox(height: 14),
+              AppField(label: 'KILOMETER', hint: '12480', c: km, type: TextInputType.number),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, 'hapus'),
+              child: const Text('Hapus', style: TextStyle(color: C.merah))),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'simpan'), child: const Text('Simpan')),
+        ],
+      ),
+    );
+    if (aksi == null || !context.mounted) return;
+
+    try {
+      if (aksi == 'simpan') {
+        if (nama.text.trim().isEmpty) {
+          toast(context, 'Nama motor tidak boleh kosong');
+          return;
+        }
+        await Db.ubahMotor(m.reference,
+            nama: nama.text.trim(), km: int.tryParse(km.text.trim()) ?? (d['km'] as num?)?.toInt() ?? 0);
+        return;
+      }
+      final yakin = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text('Hapus ${d['nama']}?'),
+          content: const Text('Pengingat, jadwal cuci, dan riwayatnya ikut terhapus permanen.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Hapus')),
+          ],
+        ),
+      );
+      if (yakin == true) await Db.hapusMotor(m.reference);
+    } catch (e) {
+      if (context.mounted) toast(context, 'Gagal: $e');
+    }
   }
 
   Widget _menu(BuildContext context, String teks, Widget tujuan) => GestureDetector(
