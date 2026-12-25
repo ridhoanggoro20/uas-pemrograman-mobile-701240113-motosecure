@@ -16,7 +16,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await initializeDateFormatting('id_ID');
-  await Notif.init();
+  try {
+    await Notif.init().timeout(const Duration(seconds: 5));
+  } catch (e) {
+    debugPrint('Notif init gagal: $e');
+  }
+  // Tampilkan pesan error, bukan layar abu-abu, di build release.
+  ErrorWidget.builder = (d) => Material(
+        child: Center(child: SingleChildScrollView(child: Text('${d.exception}'))),
+      );
   runApp(const MotoSecureApp());
 }
 
@@ -64,7 +72,19 @@ class MotorGate extends StatelessWidget {
       stream: Db.motors().orderBy('dibuat').snapshots(),
       builder: (context, snap) {
         if (snap.hasError) {
-          return Scaffold(body: Center(child: Text('Error: ${snap.error}')));
+          return Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text('Gagal memuat data.\n${snap.error}', textAlign: TextAlign.center),
+                  TextButton(
+                      onPressed: () => FirebaseAuth.instance.signOut(),
+                      child: const Text('Keluar')),
+                ]),
+              ),
+            ),
+          );
         }
         if (!snap.hasData) {
           return const Scaffold(body: Center(child: CircularProgressIndicator()));

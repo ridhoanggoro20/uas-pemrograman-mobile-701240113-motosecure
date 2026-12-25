@@ -53,7 +53,8 @@ class Db {
       'tempat': '',
       'mingguan': true,
     });
-    await batch.commit();
+    // Offline: tulisan tetap tersimpan lokal, jangan tunggu server selamanya.
+    await batch.commit().timeout(const Duration(seconds: 8), onTimeout: () {});
     return ref.id;
   }
 
