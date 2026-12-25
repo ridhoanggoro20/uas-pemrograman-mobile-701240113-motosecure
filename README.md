@@ -1,14 +1,16 @@
-# motoSecure (Flutter)
+# motoSecure
 
-## Setup
-1. `flutter create motosecure` lalu salin folder `lib/` dan `firestore.rules` dari zip ini ke dalamnya (timpa `lib/`).
-2. Tambah package:
-   `flutter pub add firebase_core firebase_auth cloud_firestore google_fonts intl`
-3. Buat project di Firebase Console, aktifkan Authentication (Email/Password) dan Cloud Firestore.
-4. `dart pub global activate flutterfire_cli` lalu `flutterfire configure` (ini membuat `lib/firebase_options.dart`).
-5. Tempel isi `firestore.rules` ke Firestore > Rules, lalu Publish.
-6. `flutter run`
+Aplikasi Flutter pengingat perawatan motor (Firebase Auth dan Cloud Firestore).
 
-## Struktur data (satu user satu data)
-users/{uid}/motors/{motorId}  -> nama, tipe, km
-users/{uid}/motors/{motorId}/reminders/{oli|service|maintenance|cuci} -> intervalHari, jadwalBerikutnya, aktif
+## Fitur
+- Daftar, masuk, reset dan ganti password, ubah nama
+- Banyak motor: tambah, edit, hapus, perbarui kilometer
+- Pengingat oli, service, maintenance (berdasarkan hari dan km)
+- Jadwal cuci sekali atau mingguan
+- Riwayat dengan filter
+- Notifikasi Android H-3, H-1, dan hari H
+
+## Menjalankan
+1. `flutter pub get`
+2. Siapkan Firebase: `flutterfire configure`, lalu publish `firestore.rules`
+3. `flutter run`
