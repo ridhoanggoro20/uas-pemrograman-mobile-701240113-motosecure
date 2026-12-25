@@ -5,9 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import '../models.dart';
 import '../theme.dart';
 
-class RiwayatScreen extends StatelessWidget {
+class RiwayatScreen extends StatefulWidget {
   final Doc motor;
   const RiwayatScreen({super.key, required this.motor});
+
+  @override
+  State<RiwayatScreen> createState() => _RiwayatScreenState();
+}
+
+class _RiwayatScreenState extends State<RiwayatScreen> {
+  Jenis? _filter;
 
   @override
   Widget build(BuildContext context) {
@@ -19,18 +26,29 @@ class RiwayatScreen extends StatelessWidget {
           children: [
             const Text('Riwayat', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
-            Text('${motor.data()['nama']}', style: const TextStyle(color: C.abu, fontSize: 14)),
+            Text('${widget.motor.data()['nama']}', style: const TextStyle(color: C.abu, fontSize: 14)),
             const SizedBox(height: 16),
+            Wrap(spacing: 8, children: [
+              for (final j in <Jenis?>[null, ...Jenis.values])
+                ChoiceChip(
+                  label: Text(j?.label ?? 'Semua'),
+                  selected: _filter == j,
+                  onSelected: (_) => setState(() => _filter = j),
+                ),
+            ]),
+            const SizedBox(height: 12),
             Expanded(
               child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                stream: motor.reference
+                stream: widget.motor.reference
                     .collection('riwayat')
                     .orderBy('tanggal', descending: true)
                     .limit(100)
                     .snapshots(),
                 builder: (context, snap) {
                   if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-                  final docs = snap.data!.docs;
+                  final docs = snap.data!.docs
+                      .where((d) => _filter == null || d.data()['jenis'] == _filter!.name)
+                      .toList();
                   if (docs.isEmpty) {
                     return const Center(
                       child: Text('Belum ada riwayat.\nTandai pengingat selesai untuk mulai mencatat.',
