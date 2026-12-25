@@ -40,7 +40,7 @@ class RiwayatScreen extends StatelessWidget {
                   return ListView.builder(
                     padding: const EdgeInsets.only(bottom: 16),
                     itemCount: docs.length,
-                    itemBuilder: (_, i) {
+                    itemBuilder: (context, i) {
                       final d = docs[i].data();
                       final jenis = Jenis.dari('${d['jenis']}');
                       final t = (d['tanggal'] as Timestamp).toDate();
@@ -76,6 +76,27 @@ class RiwayatScreen extends StatelessWidget {
                               Text('${fmtKm(km)} km',
                                   style: const TextStyle(
                                       fontSize: 12, fontWeight: FontWeight.w800, color: C.biru)),
+                            IconButton(
+                              tooltip: 'Hapus riwayat',
+                              icon: const Icon(Icons.delete_outline, color: C.abu),
+                              onPressed: () async {
+                                final ok = await showDialog<bool>(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    title: const Text('Hapus riwayat ini?'),
+                                    actions: [
+                                      TextButton(
+                                          onPressed: () => Navigator.pop(ctx, false),
+                                          child: const Text('Batal')),
+                                      TextButton(
+                                          onPressed: () => Navigator.pop(ctx, true),
+                                          child: const Text('Hapus')),
+                                    ],
+                                  ),
+                                );
+                                if (ok == true) await docs[i].reference.delete();
+                              },
+                            ),
                           ],
                         ),
                       );
