@@ -11,7 +11,7 @@ Aplikasi mobile Flutter untuk mencatat dan mengingatkan perawatan sepeda motor.
 | Nama | M.RIDHO ANGGORO |
 | NIM | 701240113 |
 | Kelas | SI 5D  |
-| Mata kuliah | Pemrograman Mobile (SIF65005) |
+| Mata kuliah | Pemrograman Mobile  |
 
 ## Fitur
 
@@ -26,11 +26,11 @@ Aplikasi mobile Flutter untuk mencatat dan mengingatkan perawatan sepeda motor.
 
 | Login | Beranda | Jadwal |
 |---|---|---|
-| ![Login](screenshots/login.png) | ![Beranda](screenshots/beranda.png) | ![Jadwal](screenshots/jadwal.png) |
+| ![Login](screenshots/login.jpeg) | ![Beranda](screenshots/beranda.jpeg) | ![Jadwal](screenshots/jadwal.jpeg) |
 
 | Riwayat | Profil |
 |---|---|
-| ![Riwayat](screenshots/riwayat.png) | ![Profil](screenshots/profil.png) |
+| ![Riwayat](screenshots/riwayat.jpeg) | ![Profil](screenshots/profil.jpeg) |
 
 ## Teknologi
 
