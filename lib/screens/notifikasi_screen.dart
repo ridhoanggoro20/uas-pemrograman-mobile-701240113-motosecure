@@ -1,3 +1,4 @@
+import '../services/notif.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/db.dart';
@@ -50,6 +51,7 @@ class NotifikasiScreen extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             children: [
               baris('Aktifkan pengingat', 'notif'),
+              const OutlinedButton(onPressed: Notif.tes, child: Text('Tes notifikasi')),
               const SizedBox(height: 8),
               const Text('KAPAN DIINGATKAN',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: C.abu)),

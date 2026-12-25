@@ -33,6 +33,20 @@ class Notif {
         ?.requestNotificationsPermission();
   }
 
+  static Future<void> tes() async {
+    if (!_android) return;
+    await mintaIzin();
+    await _p.show(
+      id: 999,
+      title: 'motoSecure',
+      body: 'Notifikasi berhasil.',
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails('pengingat', 'Pengingat motor',
+            importance: Importance.high, priority: Priority.high),
+      ),
+    );
+  }
+
   // Diantrikan supaya dua sinkronisasi tidak tabrakan.
   static Future<void> sinkron(List<Doc> motors) => _antri(() => _sinkron(motors));
   static Future<void> hapusSemua() => _antri(() => _p.cancelAll());
