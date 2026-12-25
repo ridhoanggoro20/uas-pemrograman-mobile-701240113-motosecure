@@ -133,7 +133,13 @@ class HomeScreen extends StatelessWidget {
     final jenis = Jenis.dari(data['jenis'] as String);
     final aktif = data['aktif'] as bool? ?? true;
     final jadwal = (data['jadwalBerikutnya'] as Timestamp).toDate();
-    final b = badgeHari(sisaHari(jadwal), aktif: aktif);
+    final km = (m['km'] as num?)?.toInt() ?? 0;
+    final lewat = aktif &&
+        lewatKm(km, (data['kmTerakhir'] as num?)?.toInt() ?? km,
+            (data['intervalKm'] as num?)?.toInt() ?? 0);
+    final b = lewat
+        ? (teks: 'CEK KM', bg: C.merah, fg: Colors.white)
+        : badgeHari(sisaHari(jadwal), aktif: aktif);
     final ket = jenis == Jenis.maintenance
         ? 'Rantai, ban, rem, aki'
         : 'Tiap ${data['intervalHari']} hari';

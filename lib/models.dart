@@ -49,3 +49,6 @@ String ingatkanTeks(Map<String, dynamic> p) {
   if (l.length == 1) return l.first;
   return '${l.sublist(0, l.length - 1).join(', ')} & ${l.last}';
 }
+
+bool lewatKm(int km, int kmTerakhir, int interval) =>
+    interval > 0 && km - kmTerakhir >= interval;
