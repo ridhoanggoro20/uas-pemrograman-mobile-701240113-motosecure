@@ -63,7 +63,9 @@ Pengujian: `flutter analyze` dan `flutter test`
 
 ## Unduhan
 
-- APK release: [ISI TAUTAN GITHUB RELEASES]
+- APK release: ## Unduhan
+
+- [Download APK motoSecure v1.0.0](https://github.com/ridhoanggoro20/uas-pemrograman-mobile-701240113-motosecure/releases/download/v1.0.0/motosecure.apk)
 - Video penjelasan: [ISI TAUTAN VIDEO]
 
 ## Pemakaian AI
